@@ -1,0 +1,53 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Init</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #111 }
+  #b {
+    position: fixed; top: 50%; left: 50%;
+    width: min(320px, 70vw); height: 6px;
+    margin: -3px 0 0 -160px;
+    background: #333; border-radius: 3px; overflow: hidden;
+  }
+  #b i { display: block; height: 100%; width: 0; background: #fff }
+  #b.n i { width: 35%; animation: m 1s infinite ease-in-out alternate }
+  @keyframes m { to { margin-left: 65% } }
+</style>
+
+<div id="b"><i></i></div>
+
+<script>
+const URL_ = "https://cdn.jsdelivr.net/gh/CaveGameDev/MC-MP-Bucket@refs/heads/main/Client15.gz";
+
+(async () => {
+  const b = document.getElementById("b"),
+        f = b.firstChild,
+        r = await fetch(URL_),
+        t = +r.headers.get("content-length") || 0,
+        c = [];
+  let g = 0;
+  t || b.classList.add("n");
+  const d = r.body.getReader();
+  for (;;) {
+    const s = await d.read();
+    if (s.done) break;
+    c.push(s.value);
+    g += s.value.length;
+    t && (f.style.width = Math.min(99, g / t * 100) + "%");
+  }
+
+  let u = new Blob(c);
+  const h = new Uint8Array(await u.slice(0, 2).arrayBuffer());
+  if (h[0] == 31 && h[1] == 139)
+    u = u.stream().pipeThrough(new DecompressionStream("gzip"));
+  else
+    u = u.stream();
+
+  const x = await new Response(u).text();
+  f.style.width = "100%";
+  document.open();
+  document.write(x);
+  document.close();
+})();
+</script>
